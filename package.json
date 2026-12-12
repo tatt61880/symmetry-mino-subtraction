@@ -14,15 +14,19 @@
   },
   "homepage": "https://github.com/tatt61880/symmetry-mino-subtraction#readme",
   "scripts": {
+    "lint": "npm run eslint && npm run html-validate && npm run stylelint && npm run prettier",
     "eslint": "eslint ./src/*.js --fix",
     "html-validate": "html-validate \"./*.html\"",
+    "prettier": "prettier --write \"src/*.js\" \"css/*.css\"",
     "stylelint": "stylelint ./css/*.css --fix"
   },
   "devDependencies": {
     "@babel/core": "^7.18.10",
     "@babel/eslint-parser": "^7.18.9",
     "eslint": "^8.21.0",
+    "eslint-config-prettier": "^10.2.0",
     "html-validate": "^11.28.0",
+    "prettier": "3.10.2",
     "stylelint": "^14.9.1",
     "stylelint-config-recess-order": "^3.0.0",
     "stylelint-config-standard": "^26.0.0"

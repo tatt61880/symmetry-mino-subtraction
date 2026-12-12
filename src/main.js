@@ -308,11 +308,11 @@
   function getCursorPos(elem, e) {
     const rect = elem.getBoundingClientRect();
     if (!Number.isFinite(e.clientX)) {
-      return { x: size.block * width3 / 2, y: size.block * height3 / 2 };
+      return { x: (size.block * width3) / 2, y: (size.block * height3) / 2 };
     }
     return {
-      x: (e.clientX - rect.left) * size.block * width3 / rect.width,
-      y: (e.clientY - rect.top) * size.block * height3 / rect.height,
+      x: ((e.clientX - rect.left) * size.block * width3) / rect.width,
+      y: ((e.clientY - rect.top) * size.block * height3) / rect.height,
     };
   }
 
@@ -381,7 +381,7 @@
     let nearest;
     let minDist = Infinity;
     for (const group of points) {
-      const dist = (pos.x - size.block * group[0].cx / 2) ** 2 + (pos.y - size.block * group[0].cy / 2) ** 2;
+      const dist = (pos.x - (size.block * group[0].cx) / 2) ** 2 + (pos.y - (size.block * group[0].cy) / 2) ** 2;
       if (dist < minDist) {
         nearest = group;
         minDist = dist;
@@ -438,8 +438,8 @@
       // サイズ変更モード
       if (mode === Mode.size) {
         const polygon = document.createElementNS(SVG_NS, 'polygon');
-        const cx = size.block * width3 / 2;
-        const cy = size.block * height3 / 2;
+        const cx = (size.block * width3) / 2;
+        const cy = (size.block * height3) / 2;
         const w = size.block * width;
         const h = size.block * height;
         polygon.setAttribute('points', `${cx},${cy + h} ${cx + w},${cy} ${cx},${cy - h} ${cx - w},${cy}`);
@@ -472,13 +472,23 @@
       if (!point[0].cells && point[0].cx === point[0].cbx && point[0].cy === point[0].cby) {
         const len = 0.35;
         {
-          const line = createLine({ x1: point[0].cx / 2.0 - len, y1: point[0].cy / 2.0, x2: point[0].cx / 2.0 + len, y2: point[0].cy / 2.0 });
+          const line = createLine({
+            x1: point[0].cx / 2.0 - len,
+            y1: point[0].cy / 2.0,
+            x2: point[0].cx / 2.0 + len,
+            y2: point[0].cy / 2.0,
+          });
           line.setAttribute('stroke', pointColor);
           line.setAttribute('stroke-width', 2.0);
           g.appendChild(line);
         }
         {
-          const line = createLine({ x1: point[0].cx / 2.0, y1: point[0].cy / 2.0 - len, x2: point[0].cx / 2.0, y2: point[0].cy / 2.0 + len });
+          const line = createLine({
+            x1: point[0].cx / 2.0,
+            y1: point[0].cy / 2.0 - len,
+            x2: point[0].cx / 2.0,
+            y2: point[0].cy / 2.0 + len,
+          });
           line.setAttribute('stroke', pointColor);
           line.setAttribute('stroke-width', 2.0);
           g.appendChild(line);
@@ -588,8 +598,8 @@
     }
     if (mode === Mode.size) {
       const cursorPos = getCursorPos(elemSvg, e);
-      const x = cursorPos.x - size.block * width3 / 2;
-      const y = cursorPos.y - size.block * height3 / 2;
+      const x = cursorPos.x - (size.block * width3) / 2;
+      const y = cursorPos.y - (size.block * height3) / 2;
       if (Math.abs(x) / width + Math.abs(y) / height > size.block) {
         return;
       }
@@ -600,13 +610,13 @@
       let newWidth = width;
       let newHeight = height;
       if (Math.abs(x) / width > Math.abs(y) / height) {
-        const dd = Math.abs(x) > size.block * width / 2 ? 1 : -1;
+        const dd = Math.abs(x) > (size.block * width) / 2 ? 1 : -1;
         if (width !== 1 || dd !== -1) {
           newWidth += dd;
           if (x < 0) dx += dd;
         }
       } else {
-        const dd = Math.abs(y) > size.block * height / 2 ? 1 : -1;
+        const dd = Math.abs(y) > (size.block * height) / 2 ? 1 : -1;
         if (height !== 1 || dd !== -1) {
           newHeight += dd;
           if (y < 0) dy += dd;
@@ -654,8 +664,8 @@
     let changed = false;
     // イベントの間に通過したマスを、1回の探索でまとめて塗る。
     for (let i = 1; i <= steps; ++i) {
-      const x = from.x + Math.round((cur.x - from.x) * i / steps);
-      const y = from.y + Math.round((cur.y - from.y) * i / steps);
+      const x = from.x + Math.round(((cur.x - from.x) * i) / steps);
+      const y = from.y + Math.round(((cur.y - from.y) * i) / steps);
       if (!canDrawAt({ x, y })) continue;
       const state = states[y][x];
       if (state === drawingState || (mode === Mode.manual && isA(state))) continue;
@@ -885,8 +895,9 @@
         // まず A の外接長方形内で探し、見つからなければ盤面内の対称な範囲まで広げる。
         const minX = Math.max(0, cx - width3);
         const minY = Math.max(0, cy - height3);
-        const cells = findCenteredAddition(cx, cy, shape.minX, shape.minY, cx - shape.minX - 1, cy - shape.minY - 1)
-          || findCenteredAddition(cx, cy, minX, minY, cx - minX - 1, cy - minY - 1);
+        const cells =
+          findCenteredAddition(cx, cy, shape.minX, shape.minY, cx - shape.minX - 1, cy - shape.minY - 1) ||
+          findCenteredAddition(cx, cy, minX, minY, cx - minX - 1, cy - minY - 1);
         if (cells) addPoint(cx, cy, cx, cy, cells);
       }
       return;
@@ -997,5 +1008,4 @@
     updateUrlInfo();
     draw(e);
   }
-
 })();
