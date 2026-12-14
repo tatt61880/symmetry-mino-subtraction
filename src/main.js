@@ -99,6 +99,23 @@
     return url.href;
   }
 
+  function viewUrl() {
+    const url = new URL(getUrlInfo());
+    if (mode !== Mode.normal) url.searchParams.set('m', mode);
+    return url.href;
+  }
+
+  // 1手ごとに履歴は増やさず、再表示時は同じURLから全項目を復元する。
+  function saveView() {
+    const href = viewUrl();
+    if (href === location.href) return;
+    try {
+      history.replaceState(history.state, '', href);
+    } catch {
+      // ローカルファイルなどでURLを更新できない場合も操作は続けられる。
+    }
+  }
+
   function updateUrlInfo() {
     elemUrlInfo.hidden = mode === Mode.manual;
     elemUrlInfo.href = getUrlInfo();
@@ -174,6 +191,7 @@
     const blockStr = getBlockStr();
     setSize(w, h);
     applyBlockStr(e, blockStr, 0, 0);
+    saveView();
   }
 
   function updateModeInfo() {
@@ -226,6 +244,7 @@
     inspectGroup = undefined;
     mode = e.target.value;
     updateModeInfo();
+    saveView();
     draw(e);
   }
 
@@ -303,6 +322,19 @@
     elemWidth.addEventListener('change', changeSize);
     elemHeight.addEventListener('change', changeSize);
     elemModePicker.addEventListener('change', changeMode);
+    window.addEventListener('pagehide', () => {
+      if (drawingPointer !== undefined) saveView();
+      drawingPointer = undefined;
+      prev = undefined;
+    });
+    // 「戻る」でブラウザが操作欄だけを書き換えた場合にも、盤面と同期させる。
+    window.addEventListener('pageshow', () => {
+      requestAnimationFrame(() => {
+        elemWidth.value = width;
+        elemHeight.value = height;
+        if (mode !== Mode.manual) elemModePicker.querySelector(`input[value="${mode}"]`).checked = true;
+      });
+    });
   }
 
   function getCursorPos(elem, e) {
@@ -583,6 +615,7 @@
       if (e.type === 'pointerup') pointermove(e);
       drawingPointer = undefined;
       prev = undefined;
+      saveView();
     }
   }
 
@@ -628,6 +661,7 @@
       }
       setSize(newWidth, newHeight);
       applyBlockStr(e, blockStr, dx, dy);
+      saveView();
       return;
     }
     e.preventDefault();
