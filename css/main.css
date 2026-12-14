@@ -119,13 +119,30 @@ span.pink {
   background-color: pink;
 }
 
+#board {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  touch-action: manipulation;
+  user-select: none;
+}
+
 #svg-board {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
+}
+
+#board[data-mode='manual'] {
+  max-width: calc(100% - 48px);
   touch-action: none;
-  user-select: none;
+}
+
+#board[data-mode='normal'] #drawing-area {
+  position: absolute;
+  inset: calc(100% / 3);
+  touch-action: none;
 }
 
 g {

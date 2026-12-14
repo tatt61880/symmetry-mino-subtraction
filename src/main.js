@@ -75,6 +75,7 @@
   let inspectGroup;
   let inspectIndex = 0;
   let elemProcessTimeInfo;
+  let elemBoard;
   let elemSvg;
   let elemUrlInfo;
   let elemModeNameInfo;
@@ -196,6 +197,7 @@
 
   function updateModeInfo() {
     elemSizeInfo.hidden = mode === Mode.manual;
+    elemBoard.dataset.mode = mode;
     if (mode === Mode.manual) {
       elemModeNameInfo.textContent = '手動モード';
     } else {
@@ -292,6 +294,7 @@
     elemInspectMode = document.getElementById('inspect-mode');
 
     elemProcessTimeInfo = document.getElementById('process-time-info');
+    elemBoard = document.getElementById('board');
     elemSvg = document.getElementById('svg-board');
     elemUrlInfo = document.getElementById('url-info');
 
@@ -314,11 +317,12 @@
     applyBlockStr(e, params.get('s') || '', 0, 0);
     updateModeInfo();
 
-    elemSvg.addEventListener('pointerdown', pointerdown);
-    elemSvg.addEventListener('pointermove', pointermove);
-    elemSvg.addEventListener('pointerup', pointerup);
-    elemSvg.addEventListener('pointercancel', pointerup);
-    elemSvg.addEventListener('lostpointercapture', pointerup);
+    elemBoard.addEventListener('click', inspectPoint);
+    elemBoard.addEventListener('pointerdown', pointerdown);
+    elemBoard.addEventListener('pointermove', pointermove);
+    elemBoard.addEventListener('pointerup', pointerup);
+    elemBoard.addEventListener('pointercancel', pointerup);
+    elemBoard.addEventListener('lostpointercapture', pointerup);
     elemWidth.addEventListener('change', changeSize);
     elemHeight.addEventListener('change', changeSize);
     elemModePicker.addEventListener('change', changeMode);
@@ -619,16 +623,18 @@
     }
   }
 
+  // スクロール開始時の指の接触で解を切り替えない。
+  function inspectPoint(e) {
+    if (mode !== Mode.inspect) return;
+    const group = nearestGroup(e);
+    if (!group) return;
+    inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
+    inspectGroup = group;
+    draw(e);
+  }
+
   function pointerdown(e) {
-    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined) return;
-    if (mode === Mode.inspect) {
-      const group = nearestGroup(e);
-      if (!group) return;
-      inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
-      inspectGroup = group;
-      draw(e);
-      return;
-    }
+    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined || mode === Mode.inspect) return;
     if (mode === Mode.size) {
       const cursorPos = getCursorPos(elemSvg, e);
       const x = cursorPos.x - (size.block * width3) / 2;
@@ -664,14 +670,13 @@
       saveView();
       return;
     }
-    e.preventDefault();
-
     const cur = getCurXY(e);
     if (!canDrawAt(cur)) {
       draw(e);
       return;
     }
 
+    e.preventDefault();
     const targetState = mode === Mode.normal ? stateA : stateB;
     drawingState = states[cur.y][cur.x] === targetState ? stateNone : targetState;
     drawingPointer = e.pointerId;
