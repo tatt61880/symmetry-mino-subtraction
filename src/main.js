@@ -695,7 +695,7 @@
   function pointermove(e) {
     if (!e.isPrimary || mode === Mode.size || mode === Mode.inspect) return;
     if (drawingPointer === undefined) {
-      draw(e);
+      if (mode === Mode.normal) draw(e);
       return;
     }
     if (e.pointerId !== drawingPointer) return;
