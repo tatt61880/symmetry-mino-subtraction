@@ -80,6 +80,7 @@
   let elemBoard;
   let elemSvg;
   let elemUrlInfo;
+  let elemSolutionUrl;
   let elemModeNameInfo;
   let elemModeInfo;
 
@@ -102,9 +103,27 @@
     return url.href;
   }
 
+  function centerKey({ cx, cy, cbx, cby }) {
+    return [cx, cy, cbx, cby].join(',');
+  }
+
   function viewUrl() {
     const url = new URL(getUrlInfo());
     if (mode !== Mode.normal) url.searchParams.set('m', mode);
+    if (mode === Mode.manual) {
+      const b = states
+        .map((row) =>
+          row
+            .map((v) => Number(isB(v)))
+            .join('')
+            .replace(/0+$/, ''),
+        )
+        .join('-')
+        .replace(/-+$/, '');
+      if (b) url.searchParams.set('b', b);
+    } else if (mode === Mode.inspect && inspectGroup) {
+      url.searchParams.set('c', centerKey(inspectGroup[inspectIndex]));
+    }
     return url.href;
   }
 
@@ -120,8 +139,9 @@
   }
 
   function updateUrlInfo() {
-    elemUrlInfo.hidden = mode === Mode.manual;
     elemUrlInfo.href = getUrlInfo();
+    elemSolutionUrl.hidden = mode !== Mode.manual && !inspectGroup;
+    if (!elemSolutionUrl.hidden) elemSolutionUrl.href = viewUrl();
   }
 
   function getBlockStr() {
@@ -262,6 +282,7 @@
     inspectGroup = undefined;
     mode = e.target.value;
     updateModeInfo();
+    updateUrlInfo();
     saveView();
     draw(e);
   }
@@ -315,6 +336,7 @@
     elemBoard = document.getElementById('board');
     elemSvg = document.getElementById('svg-board');
     elemUrlInfo = document.getElementById('url-info');
+    elemSolutionUrl = document.getElementById('solution-url');
 
     elemModeNameInfo = document.getElementById('mode-name-info');
     elemModeInfo = document.getElementById('mode-info');
@@ -333,6 +355,25 @@
     }
     if (!validSize(w, h)) showSizeWarning();
     applyBlockStr(e, params.get('s') || '', 0, 0);
+    if (mode === Mode.manual && params.has('b')) {
+      const rows = params.get('b').split('-', height3);
+      rows.forEach((row, y) => {
+        for (let x = 0; x < Math.min(width3, row.length); ++x) {
+          if (row[x] === '1' && !isA(states[y][x])) states[y][x] = stateB;
+        }
+      });
+    } else if (mode === Mode.inspect && params.has('c')) {
+      const key = params.get('c');
+      for (const group of points) {
+        const index = group.findIndex((point) => centerKey(point) === key);
+        if (index < 0) continue;
+        inspectGroup = group;
+        inspectIndex = index;
+        break;
+      }
+    }
+    updateUrlInfo();
+    if (inspectGroup || mode === Mode.manual) draw(e);
     updateModeInfo();
 
     elemBoard.addEventListener('click', inspectPoint);
@@ -648,6 +689,8 @@
     if (!group) return;
     inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
     inspectGroup = group;
+    updateUrlInfo();
+    saveView();
     draw(e);
   }
 
