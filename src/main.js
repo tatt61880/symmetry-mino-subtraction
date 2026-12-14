@@ -961,6 +961,48 @@
     }
   }
 
+  // 中央の1、2、4マスを起点に、Aまでの短い経路とその点対称な経路だけを残す。
+  // 中央が使えない場合は元の連結成分を使う。最小性は要求しない。
+  function shortenCenteredAddition(cells, cx, cy) {
+    const index = (x, y) => y * width3 + x;
+    const free = new Set(cells.map(({ x, y }) => index(x, y)));
+    const chosen = new Set();
+    const queue = [];
+    const visited = new Set();
+    function keep(x, y) {
+      chosen.add(index(x, y));
+      chosen.add(index(cx - x - 1, cy - y - 1));
+    }
+    for (let y = Math.floor((cy - 1) / 2); y <= Math.floor(cy / 2); y++) {
+      for (let x = Math.floor((cx - 1) / 2); x <= Math.floor(cx / 2); x++) {
+        if (!free.has(index(x, y))) return cells;
+        keep(x, y);
+        visited.add(index(x, y));
+        queue.push({ x, y });
+      }
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const cell = queue[i];
+      for (let d = 0; d < 4; d++) {
+        const x = cell.x + dxs[d],
+          y = cell.y + dys[d];
+        if (x < 0 || x >= width3 || y < 0 || y >= height3) continue;
+        const id = index(x, y);
+        if (isA(states[y][x])) {
+          // 反対側のマスからは同じ経路をたどれるので、片側だけを調べる。
+          if (id < index(cx - x - 1, cy - y - 1) && !visited.has(id)) {
+            visited.add(id);
+            for (let p = cell; p && !chosen.has(index(p.x, p.y)); p = p.parent) keep(p.x, p.y);
+          }
+        } else if (free.has(id) && !visited.has(id)) {
+          visited.add(id);
+          queue.push({ x, y, parent: cell });
+        }
+      }
+    }
+    return cells.filter(({ x, y }) => chosen.has(index(x, y)));
+  }
+
   // 同心の解では、B は A の補集合のうち、点対称な連結成分ひとつに収まる。
   // その成分全体を採用しても対称性・連結性は保たれる。
   function findCenteredAddition(cx, cy, minX, minY, maxX, maxY) {
@@ -985,7 +1027,7 @@
         // 対称移動は連結成分を連結成分に写すので、代表1マスで判定できる。
         const valid = isB(states[cy - y - 1][cx - x - 1]) && isConnected(isAorB);
         removeB();
-        if (valid) return cells;
+        if (valid) return shortenCenteredAddition(cells, cx, cy);
       }
     }
   }
