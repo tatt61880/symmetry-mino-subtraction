@@ -184,3 +184,12 @@ button:disabled {
   gap: 4px 20px;
   justify-content: center;
 }
+
+#outside:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}

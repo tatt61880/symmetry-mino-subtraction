@@ -76,6 +76,9 @@
   let inspectGroup;
   let inspectIndex = 0;
   let elemExpand;
+  let elemCountCenters;
+  let elemCenterCount;
+  let centerWorker;
   let elemProcessTimeInfo;
   let elemBoard;
   let elemSvg;
@@ -333,6 +336,12 @@
     elemProcessTimeInfo = document.getElementById('process-time-info');
     elemExpand = document.getElementById('expand');
     elemExpand.addEventListener('click', expand);
+    elemCountCenters = document.getElementById('count-centers');
+    elemCenterCount = document.getElementById('center-count');
+    elemCountCenters.addEventListener('click', countCenters);
+    window.addEventListener('pagehide', () => {
+      if (centerWorker) stopCount();
+    });
     elemBoard = document.getElementById('board');
     elemSvg = document.getElementById('svg-board');
     elemUrlInfo = document.getElementById('url-info');
@@ -1108,6 +1117,46 @@
     return cnt;
   }
 
+  function stopCount(text = '') {
+    centerWorker?.terminate();
+    centerWorker = undefined;
+    elemCountCenters.textContent = '枠外も調べる';
+    elemCenterCount.textContent = text;
+  }
+
+  function countCenters() {
+    if (centerWorker) {
+      stopCount();
+      return;
+    }
+    const pink = [];
+    for (let y = height; y < height2; y++) {
+      for (let x = width; x < width2; x++) if (isA(states[y][x])) pink.push([x - width, y - height]);
+    }
+    const failure = '枠外の判定を実行できませんでした。';
+    try {
+      const worker = new Worker(elemCountCenters.dataset.src);
+      centerWorker = worker;
+      elemCountCenters.textContent = '中断';
+      elemCenterCount.textContent = '計算中…';
+      worker.onmessage = ({ data }) => {
+        if (worker !== centerWorker) return;
+        if (data === null) stopCount('計算量の上限に達しました。');
+        else if (data === 0) stopCount('枠を広げても解はありません。');
+        else {
+          const count = data === Infinity ? '無限' : data.toLocaleString('ja-JP') + '組';
+          stopCount(`枠外を含む中心の組（全体・水色）: ${count}`);
+        }
+      };
+      worker.onerror = () => {
+        if (worker === centerWorker) stopCount(failure);
+      };
+      worker.postMessage(pink);
+    } catch {
+      stopCount(failure);
+    }
+  }
+
   function update(e) {
     if (mode === Mode.manual) {
       updateUrlInfo();
@@ -1118,6 +1167,8 @@
     inspectGroup = undefined;
     points = [];
     const shape = getShapeInfo();
+    stopCount();
+    document.getElementById('outside').hidden = shape.count === 0;
     switch (shape.count) {
       case 0:
         break;
