@@ -75,6 +75,7 @@
   let elemInspectMode;
   let inspectGroup;
   let inspectIndex = 0;
+  let elemExpand;
   let elemProcessTimeInfo;
   let elemBoard;
   let elemSvg;
@@ -197,6 +198,19 @@
     saveView();
   }
 
+  function expand(e) {
+    const side = e.target.dataset.side;
+    if (!side) return;
+    const horizontal = side === 'left' || side === 'right';
+    const w = width + Number(horizontal);
+    const h = height + Number(!horizontal);
+    if (!validSize(w, h)) return;
+    const blockStr = getBlockStr();
+    setSize(w, h);
+    applyBlockStr(e, blockStr, Number(side === 'left'), Number(side === 'top'));
+    saveView();
+  }
+
   function updateModeInfo() {
     elemSizeInfo.hidden = mode === Mode.manual;
     elemBoard.dataset.mode = mode;
@@ -296,6 +310,8 @@
     elemInspectMode = document.getElementById('inspect-mode');
 
     elemProcessTimeInfo = document.getElementById('process-time-info');
+    elemExpand = document.getElementById('expand');
+    elemExpand.addEventListener('click', expand);
     elemBoard = document.getElementById('board');
     elemSvg = document.getElementById('svg-board');
     elemUrlInfo = document.getElementById('url-info');
@@ -1047,6 +1063,13 @@
         break;
     }
     const endTime = Date.now();
+    const wider = validSize(width + 1, height);
+    const taller = validSize(width, height + 1);
+    elemExpand.hidden = shape.count === 0 || points.length > 0 || (!wider && !taller);
+    for (const button of elemExpand.children) {
+      const { side } = button.dataset;
+      button.disabled = side === 'left' || side === 'right' ? !wider : !taller;
+    }
     updateInspectAvailability();
     elemProcessTimeInfo.innerHTML = `
 処理時間: ${endTime - startTime}ミリ秒<br>
