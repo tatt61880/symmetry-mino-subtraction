@@ -56,6 +56,7 @@
 
   const states = [];
   const solverCells = [];
+  let touchesA = false;
   let points = [];
 
   const Mode = {
@@ -137,6 +138,7 @@
 
   function applyBlockStr(e, str, dx, dy) {
     solverCells.length = 0;
+    touchesA = false;
     states.length = height3;
     for (let y = 0; y < height3; ++y) {
       states[y] = [];
@@ -847,9 +849,14 @@
       if (isB(states[p.y][p.x])) states[p.y][p.x] = stateNone;
     }
     solverCells.length = 0;
+    touchesA = false;
   }
 
   function markB(cell) {
+    if (!touchesA) {
+      const { x, y } = cell;
+      touchesA = isA(states[y][x - 1]) || isA(states[y][x + 1]) || isA(states[y - 1]?.[x]) || isA(states[y + 1]?.[x]);
+    }
     states[cell.y][cell.x] = stateB;
     solverCells.push(cell);
     return cell;
@@ -881,7 +888,8 @@
       if (newB === undefined) return false;
       if (newB.length === 0) break;
     }
-    return isOk();
+    // AとBはともに空でないので、辺で接しなければ全体は連結にならない。
+    return touchesA && isOk();
   }
 
   function addPoint(cx, cy, cbx, cby, cells) {
