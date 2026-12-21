@@ -59,16 +59,12 @@ h1 {
   outline-offset: -2px;
 }
 
-h2,
-footer {
+h2 {
   padding: 8px;
   margin: 0 -12px;
+  font-size: 1.15rem;
   color: #000055;
   background-color: #e8edff;
-}
-
-h2 {
-  font-size: 1.15rem;
 }
 
 #version-info {
@@ -220,18 +216,23 @@ button:disabled {
   opacity: 0.5;
 }
 
-:where(#mode-info) a[target='_blank'] {
+a {
+  color: #244da5;
+  text-underline-offset: 0.15em;
+}
+
+:where(#mode-info, .profile-links) a[target='_blank'] {
   display: inline-flex;
   gap: 0.2em;
   align-items: center;
 }
 
-:where(#mode-info) a[target='_blank']::after {
+:where(#mode-info, .profile-links) a[target='_blank']::after {
   content: '↗';
 }
 
 @supports (mask: none) {
-  :where(#mode-info) a[target='_blank']::after {
+  :where(#mode-info, .profile-links) a[target='_blank']::after {
     flex: none;
     width: 1em;
     height: 1em;
@@ -256,4 +257,78 @@ button:disabled {
   align-items: center;
   justify-content: center;
   margin-top: 10px;
+}
+
+#author-heading {
+  text-align: left;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.375em 1em;
+  align-items: center;
+  padding: 10px 4px;
+  contain: inline-size;
+  text-align: left;
+}
+
+.profile-icon {
+  grid-row: span 2;
+}
+
+.profile-name {
+  margin: 0;
+  font-weight: bold;
+}
+
+.profile-links {
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  list-style: none;
+}
+
+/* 2つ目以降のリンクは、折り返してもアカウント名の左端にそろえる。 */
+.profile-links li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8em;
+  align-items: center;
+  padding-inline-start: 2em;
+}
+
+.profile-links .account {
+  gap: 0;
+  max-width: calc(100% + 2em);
+  min-height: 2.25em;
+  margin-inline-start: -2em;
+}
+
+.profile-links .account::after {
+  margin-inline-start: 0.2em;
+}
+
+.profile-links :where(img) {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 1em;
+  object-fit: contain;
+}
+
+.profile-links a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 42em) {
+  .profile-icon {
+    grid-row: auto;
+    justify-self: end;
+  }
+
+  .profile-links {
+    grid-column: 1 / -1;
+  }
 }

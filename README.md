@@ -43,3 +43,7 @@ URLの `w` と `h` は描画枠の横と縦のマス数で、積は1,024まで�
 枠外の探索は HTTP 経由でページを開くと Web Worker で実行できます。`node --test` で探索結果を確認できます。
 
 `npm ci` の後に `npm run lint` を実行すると、コードの検査と自動修正・整形が行われます。
+
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
