@@ -185,6 +185,28 @@ button:disabled {
   opacity: 0.5;
 }
 
+:where(#mode-info) a[target='_blank'] {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+}
+
+:where(#mode-info) a[target='_blank']::after {
+  content: '↗';
+}
+
+@supports (mask: none) {
+  :where(#mode-info) a[target='_blank']::after {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    content: '';
+    background-color: currentcolor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.5 9v5.5h-11v-11H7m0 5.5 7.5-7.5m-5.5 0h5.5V7' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
 #links {
   display: flex;
   flex-wrap: wrap;

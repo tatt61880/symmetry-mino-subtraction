@@ -258,7 +258,7 @@
 その時の中心点を示します。<br>
 「解の確認モード」では、盤面の点を押して解を選べます。<br>
 <br>
-探索手法の概要は<a href="https://github.com/tatt61880/symmetry-mino-subtraction#readme">GitHubのreadme</a>をご覧ください。`;
+探索手法の概要は<a href="https://github.com/tatt61880/symmetry-mino-subtraction#readme" target="_blank" rel="noopener noreferrer">GitHubのREADME</a>をご覧ください。`;
         break;
       case Mode.size:
         elemModeInfo.innerHTML = 'クリック位置に応じて盤面を拡大縮小するモードです。';
