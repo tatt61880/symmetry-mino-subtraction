@@ -390,7 +390,7 @@
     if (inspectGroup || mode === Mode.manual) draw(e);
     updateModeInfo();
 
-    elemBoard.addEventListener('click', inspectPoint);
+    elemBoard.addEventListener('click', clickBoard);
     elemBoard.addEventListener('pointerdown', pointerdown);
     elemBoard.addEventListener('pointermove', pointermove);
     elemBoard.addEventListener('pointerup', pointerup);
@@ -701,23 +701,9 @@
     }
   }
 
-  // スクロール開始時の指の接触で解を切り替えない。
-  function inspectPoint(e) {
-    if (skipBoardClick || mode !== Mode.inspect) return;
-    const group = nearestGroup(e);
-    if (!group) return;
-    inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
-    inspectGroup = group;
-    updateUrlInfo();
-    saveView();
-    draw(e);
-  }
-
-  function pointerdown(e) {
-    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined) return;
-    // 寸法の確定に続く同じ操作の click でも盤面を変更しない。
-    skipBoardClick = mode !== Mode.manual && changeSize(e);
-    if (skipBoardClick || mode === Mode.inspect) return;
+  // スクロール開始時の指の接触だけでは盤面の寸法や解を変更しない。
+  function clickBoard(e) {
+    if (skipBoardClick) return;
     if (mode === Mode.size) {
       const cursorPos = getCursorPos(elemSvg, e);
       const x = cursorPos.x - (size.block * width3) / 2;
@@ -725,7 +711,6 @@
       if (Math.abs(x) / width + Math.abs(y) / height > size.block) {
         return;
       }
-      e.preventDefault();
       const blockStr = getBlockStr();
       let dx = 0;
       let dy = 0;
@@ -753,6 +738,21 @@
       saveView();
       return;
     }
+    if (mode !== Mode.inspect) return;
+    const group = nearestGroup(e);
+    if (!group) return;
+    inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
+    inspectGroup = group;
+    updateUrlInfo();
+    saveView();
+    draw(e);
+  }
+
+  function pointerdown(e) {
+    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined) return;
+    // 寸法の確定に続く同じ操作の click でも盤面を変更しない。
+    skipBoardClick = mode !== Mode.manual && changeSize(e);
+    if (skipBoardClick || mode === Mode.size || mode === Mode.inspect) return;
     const cur = getCurXY(e);
     if (!canDrawAt(cur)) {
       draw(e);
