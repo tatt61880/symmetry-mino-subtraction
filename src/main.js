@@ -263,9 +263,6 @@
       case Mode.size:
         elemModeInfo.innerHTML = 'クリック位置に応じて盤面を拡大縮小するモードです。';
         break;
-      case Mode.inspect:
-        elemModeInfo.innerHTML = '見たい中心点を押してください。<br>数字付きの点を繰り返し押すと、同じ中心の別の解に切り替わります。';
-        break;
       case Mode.manual:
         elemModeInfo.innerHTML = `
 <span class="pink">ピンク</span>を固定し、<span class="aqua">水色</span>を自ら描画するモードです。<br>
@@ -273,11 +270,15 @@
         break;
     }
 
-    updateInspectAvailability();
+    updateInspectMode();
   }
 
-  function updateInspectAvailability() {
+  function updateInspectMode() {
     elemInspectMode.disabled = !points.length && mode !== Mode.inspect;
+    if (mode !== Mode.inspect) return;
+    elemModeInfo.innerHTML = points.length
+      ? '見たい中心点を押してください。<br>数字付きの点を繰り返し押すと、同じ中心の別の解に切り替わります。'
+      : '濃い点線枠内に解となる中心点がありません。<br>描画モードで図形を描くか、枠の大きさを変更してください。';
   }
 
   function changeMode(e) {
@@ -1218,7 +1219,7 @@
       const { side } = button.dataset;
       button.disabled = side === 'left' || side === 'right' ? !wider : !taller;
     }
-    updateInspectAvailability();
+    updateInspectMode();
     elemProcessTimeInfo.innerHTML = `
 処理時間: ${endTime - startTime}ミリ秒<br>
 解となる中心点数(濃い点線枠内): ${points.length}点<br>
