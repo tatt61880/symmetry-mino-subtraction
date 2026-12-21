@@ -9,6 +9,7 @@
   let prev;
   let drawingState;
   let drawingPointer;
+  let skipBoardClick = false;
   const maxBoardArea = 1024;
   let width = 6;
   let height = 6;
@@ -696,7 +697,7 @@
 
   // スクロール開始時の指の接触で解を切り替えない。
   function inspectPoint(e) {
-    if (mode !== Mode.inspect) return;
+    if (skipBoardClick || mode !== Mode.inspect) return;
     const group = nearestGroup(e);
     if (!group) return;
     inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
@@ -707,7 +708,10 @@
   }
 
   function pointerdown(e) {
-    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined || mode === Mode.inspect) return;
+    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined) return;
+    // 寸法の確定に続く同じ操作の click でも盤面を変更しない。
+    skipBoardClick = mode !== Mode.manual && changeSize(e);
+    if (skipBoardClick || mode === Mode.inspect) return;
     if (mode === Mode.size) {
       const cursorPos = getCursorPos(elemSvg, e);
       const x = cursorPos.x - (size.block * width3) / 2;
@@ -743,7 +747,6 @@
       saveView();
       return;
     }
-    if (mode === Mode.normal && changeSize(e)) return;
     const cur = getCurXY(e);
     if (!canDrawAt(cur)) {
       draw(e);
