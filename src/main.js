@@ -2,7 +2,7 @@
   'use strict';
   const version = 'Version: 2026.11.06';
 
-  window.addEventListener('load', init, false);
+  document.addEventListener('DOMContentLoaded', init);
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -403,9 +403,14 @@
       drawingPointer = undefined;
       prev = undefined;
     });
-    // 「戻る」でブラウザが操作欄だけを書き換えた場合にも、盤面と同期させる。
-    window.addEventListener('pageshow', () => {
+    // 「戻る」で復元された操作欄を盤面と同期する。初回の画像読み込み中の入力は保つ。
+    let edited = false;
+    elemSizeInfo.addEventListener('input', () => {
+      edited = true;
+    });
+    window.addEventListener('pageshow', (event) => {
       requestAnimationFrame(() => {
+        if (!event.persisted && edited) return;
         elemWidth.value = width;
         elemHeight.value = height;
         if (mode !== Mode.manual) elemModePicker.querySelector(`input[value="${mode}"]`).checked = true;
