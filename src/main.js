@@ -206,19 +206,22 @@
     elemHeight.value = h;
   }
 
+  // 入力が未確定なら、盤面を押した操作は寸法の確定だけに使う。
   function changeSize(e) {
     const w = elemWidth.valueAsNumber;
     const h = elemHeight.valueAsNumber;
+    if (w === width && h === height) return false;
     if (!validSize(w, h)) {
       showSizeWarning();
       elemWidth.value = width;
       elemHeight.value = height;
-      return;
+    } else {
+      const blockStr = getBlockStr();
+      setSize(w, h);
+      applyBlockStr(e, blockStr, 0, 0);
+      saveView();
     }
-    const blockStr = getBlockStr();
-    setSize(w, h);
-    applyBlockStr(e, blockStr, 0, 0);
-    saveView();
+    return true;
   }
 
   function expand(e) {
@@ -740,6 +743,7 @@
       saveView();
       return;
     }
+    if (mode === Mode.normal && changeSize(e)) return;
     const cur = getCurXY(e);
     if (!canDrawAt(cur)) {
       draw(e);
