@@ -44,6 +44,8 @@ URLの `w` と `h` は描画枠の横と縦のマス数で、積は1,024まで�
 
 `npm ci` の後に `npm run lint` を実行すると、コードの検査と自動修正・整形が行われます。
 
+公開版のヘッダーには、配信用のHTMLを生成した日付を日本時間で表示します。ローカル版は `LOCAL` と表示します。
+
 ## 作者欄のロゴ
 
 [X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。

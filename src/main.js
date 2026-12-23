@@ -1,6 +1,5 @@
 (function () {
   'use strict';
-  const version = 'Version: 2026.11.06';
 
   document.addEventListener('DOMContentLoaded', init);
 
@@ -329,8 +328,6 @@
   }
 
   function init(e) {
-    document.getElementById('version-info').innerText = version;
-
     elemSizeInfo = document.getElementById('size-info');
     elemSizeWarning = document.getElementById('size-warning');
     elemWidth = document.getElementById('width-val');
