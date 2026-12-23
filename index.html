@@ -9,11 +9,14 @@
   <link rel="stylesheet" href="./css/main.css">
   <script defer src="./src/header.js"></script>
   <script src="./src/main.js" defer></script>
+  <script defer src="./src/icons.js"></script>
 </head>
 <body>
   <main id="contents">
     <header>
-      <img src="./images/apple-touch-icon.png?2023.10.27" width="40" height="40" alt="">
+      <button type="button" class="header-icon" aria-label="点対称のアニメーションを再生" aria-haspopup="dialog" disabled>
+        <img src="./images/apple-touch-icon.png?2023.10.27" width="40" height="40" alt="">
+      </button>
       <h1><a id="page-title">点対称連結ポリオミノ同士の引き算</a></h1>
     </header>
     <p id="version-info"></p>
@@ -83,5 +86,8 @@
       </div>
     </section>
   </main>
+  <dialog id="icon-animation" aria-label="水色の部分と図形全体を、それぞれの中心で半回転">
+    <button type="button" aria-label="アニメーションを閉じる"><canvas aria-hidden="true"></canvas></button>
+  </dialog>
 </body>
 </html>
