@@ -21,7 +21,7 @@ export function setDeployDate(html, now) {
   const [date, time] = timestamp.split(' ');
   const version = 'v' + date.replaceAll('/', '.');
   const datetime = `${date.replaceAll('/', '-')}T${time}+09:00`;
-  const label = `<time class="version-info" datetime="${datetime}" aria-description="${timestamp} JST">${version}</time>`;
+  const label = `<time class="version-info" datetime="${datetime}" aria-description="${timestamp} JST" tabindex="0">${version}</time>`;
   return html.replace(marker, marker.replace('LOCAL', label));
 }
 

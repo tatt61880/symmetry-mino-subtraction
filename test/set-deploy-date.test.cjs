@@ -15,7 +15,7 @@ test('日本時間の年明けに日付と時刻が切り替わり、ヘッダ�
   ]) {
     const result = setDeployDate(html, new Date(utc));
     const datetime = `${day.replaceAll('/', '-')}T${time}+09:00`;
-    const label = `<time class="version-info" datetime="${datetime}" aria-description="${day} ${time} JST">v${day.replaceAll('/', '.')}</time>`;
+    const label = `<time class="version-info" datetime="${datetime}" aria-description="${day} ${time} JST" tabindex="0">v${day.replaceAll('/', '.')}</time>`;
     assert.equal(result, html.replace(marker, marker.replace('LOCAL', label)));
   }
 });
