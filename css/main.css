@@ -334,6 +334,7 @@ a {
 }
 
 .header-icon,
+.profile-icon,
 #icon-animation button {
   display: block;
   min-height: 0;
@@ -347,11 +348,13 @@ a {
   outline-offset: -2px;
 }
 
-.header-icon:disabled {
+.header-icon:disabled,
+.profile-icon:disabled {
   opacity: 1;
 }
 
-.header-icon img {
+.header-icon img,
+.profile-icon img {
   display: block;
 }
 

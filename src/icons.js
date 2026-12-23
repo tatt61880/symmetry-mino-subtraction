@@ -187,4 +187,81 @@
   }
 
   bind('.header-icon', { size: 266, duration: 5.28, still: 4.3, label: stage.getAttribute('aria-label'), draw: drawBoard });
+
+  // 400pxの原画から3体を切り抜き、上端で見切れている緑の頭を補う。
+  const outline = new Path2D(
+    'M169 0H258V14H238L245 44L291 45V100H255V129H264L270 146L350 150V245L287 258V267L314 352L304 349V365L275 376V367' +
+      'L261 371V380L230 390V380L215 385L188 377L183 397L150 391L156 368L142 361V289L129 292L56 275V164L174 153V103H131V43H192V12H169Z',
+  );
+
+  function drawStack(image, size, y) {
+    ctx.save();
+    ctx.translate(0, y);
+    ctx.scale(size / 400, size / 400);
+    ctx.translate(-200, -188);
+    ctx.fillStyle = '#00bb00';
+    ctx.fillRect(169, -21, 89, 22);
+    ctx.fillStyle = '#058700';
+    ctx.fillRect(169, -21, 22, 22);
+    ctx.fillStyle = '#004800';
+    ctx.fillRect(202, -12, 4, 10);
+    ctx.fillRect(241, -11, 4, 10);
+    ctx.clip(outline);
+    ctx.drawImage(image, 0, 0);
+    ctx.restore();
+  }
+
+  function drawAuthor(t, image) {
+    const spread = ease((Math.min(t, 4.56 - t) - 0.46) / 0.63);
+    const angle = Math.PI * ease((t - 1.48) / 1.52);
+    const radius = 104 * spread;
+    ctx.save();
+    ctx.globalAlpha *= spread;
+    ctx.beginPath();
+    ctx.arc(0, 0, 104, 0, Math.PI * 2);
+    ctx.strokeStyle = '#d7dbf2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    for (const direction of [-1, 1]) {
+      ctx.save();
+      ctx.rotate((direction * Math.PI) / 2);
+      ctx.beginPath();
+      ctx.arc(0, 0, 104, 0, angle);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#bb7ee9';
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(0, radius);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = purple;
+    ctx.stroke();
+    dot(0, 0, 9, purple);
+    ctx.restore();
+
+    // 元の位置に戻るときは、半回転して上に来た方を残す。
+    ctx.rotate(angle);
+    const size = 248 - 102 * spread;
+    for (let i = 0; i < 2; i++) {
+      const solo = i === (t < 2.24 ? 0 : 1);
+      if (solo || spread) {
+        ctx.save();
+        ctx.globalAlpha *= solo ? 1 : spread;
+        drawStack(image, solo ? size : size * spread, -radius);
+        ctx.restore();
+      }
+      ctx.rotate(Math.PI);
+    }
+  }
+
+  bind('.profile-icon', {
+    size: 248,
+    duration: 4.56,
+    still: 2.24,
+    label: 'Tattが紫の点を中心に点対称に分身し、2組で半回転する',
+    draw: drawAuthor,
+  });
 })();
