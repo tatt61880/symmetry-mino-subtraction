@@ -27,7 +27,8 @@ header {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0 6px;
   align-items: center;
   padding: 1px 6px 1px 1px;
@@ -42,7 +43,8 @@ header img {
 
 h1 {
   margin: 0;
-  font-size: clamp(0.9375rem, calc((100vw - 146px) / 16), 1.4rem);
+  container-type: inline-size;
+  font-size: 1.4rem;
   line-height: 1.3;
   color: #000055;
   overflow-wrap: anywhere;
@@ -53,8 +55,13 @@ h1 {
   flex-wrap: wrap;
   align-content: center;
   align-items: center;
+  width: fit-content;
   min-height: 40px;
+
+  /* アイコンと日付の間に全角14文字を収め、狭いときは字間を少し詰めてから折り返す。 */
+  font-size: clamp(0.9375rem, 6.9cqi, 1em);
   color: inherit;
+  letter-spacing: clamp(-0.03em, 7cqi - 1em, 0px);
   text-decoration: none;
 }
 
