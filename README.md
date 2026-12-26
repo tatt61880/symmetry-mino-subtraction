@@ -1,4 +1,4 @@
-# 点対称連結ポリオミノ同士の引き算
+# 点対称ポリオミノ同士の引き算
 
 [ツールを開く](https://tatt61880.github.io/symmetry-mino-subtraction/)
 
