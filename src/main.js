@@ -7,7 +7,7 @@
 
   let prev;
   let drawingState;
-  let drawingPointer;
+  let activePointer;
   let skipBoardClick = false;
   const maxBoardArea = 1024;
   let width = 6;
@@ -274,17 +274,27 @@
 
   function updateInspectMode() {
     elemInspectMode.disabled = !points.length && mode !== Mode.inspect;
+    const area = document.getElementById('drawing-area');
+    area.replaceChildren();
     if (mode !== Mode.inspect) return;
+    // 指が触れる前に、中心点の周りだけスクロールを抑止する。再描画するSVGの外に置く。
+    for (const [{ cx, cy }] of points) {
+      const hit = document.createElement('div');
+      hit.className = 'inspect-point';
+      hit.style.left = `${(cx / (2 * width3)) * 100}%`;
+      hit.style.top = `${(cy / (2 * height3)) * 100}%`;
+      area.appendChild(hit);
+    }
     elemModeInfo.innerHTML = points.length
-      ? '見たい中心点を押してください。<br>数字付きの点を繰り返し押すと、同じ中心の別の解に切り替わります。'
+      ? '中心点に触れると解が表示されます。そのまま別の点までなぞると、解が切り替わります。<br>数字付きの点を繰り返し押すと、同じ中心の別の解に切り替わります。'
       : '濃い点線枠内に解となる中心点がありません。<br>描画モードで図形を描くか、枠の大きさを変更してください。';
   }
 
   function changeMode(e) {
-    if (drawingPointer !== undefined && elemSvg.hasPointerCapture(drawingPointer)) {
-      elemSvg.releasePointerCapture(drawingPointer);
+    if (activePointer !== undefined && elemSvg.hasPointerCapture(activePointer)) {
+      elemSvg.releasePointerCapture(activePointer);
     }
-    drawingPointer = undefined;
+    activePointer = undefined;
     prev = undefined;
     inspectGroup = undefined;
     mode = e.target.value;
@@ -397,8 +407,8 @@
     elemHeight.addEventListener('change', changeSize);
     elemModePicker.addEventListener('change', changeMode);
     window.addEventListener('pagehide', () => {
-      if (drawingPointer !== undefined) saveView();
-      drawingPointer = undefined;
+      if (activePointer !== undefined) saveView();
+      activePointer = undefined;
       prev = undefined;
     });
     // 「戻る」で復元された操作欄を盤面と同期する。初回の画像読み込み中の入力は保つ。
@@ -690,15 +700,15 @@
   }
 
   function pointerup(e) {
-    if (e.pointerId === drawingPointer) {
+    if (e.pointerId === activePointer) {
       if (e.type === 'pointerup') pointermove(e);
-      drawingPointer = undefined;
+      activePointer = undefined;
       prev = undefined;
       saveView();
     }
   }
 
-  // スクロール開始時の指の接触だけでは盤面の寸法や解を変更しない。
+  // スクロール開始時の指の接触だけでは盤面の寸法を変更しない。
   function clickBoard(e) {
     if (skipBoardClick) return;
     if (mode === Mode.size) {
@@ -733,33 +743,40 @@
       setSize(newWidth, newHeight);
       applyBlockStr(e, blockStr, dx, dy);
       saveView();
-      return;
     }
-    if (mode !== Mode.inspect) return;
+  }
+
+  function inspectPoint(e) {
+    const pressed = e.type === 'pointerdown';
+    // キャプチャ中は e.target から指の下の点を判定できない。
+    if (!pressed && !document.elementFromPoint(e.clientX, e.clientY)?.classList.contains('inspect-point')) return;
     const group = nearestGroup(e);
-    if (!group) return;
+    if (!group || (group === inspectGroup && !pressed)) return;
     inspectIndex = group === inspectGroup ? (inspectIndex + 1) % group.length : 0;
     inspectGroup = group;
     updateUrlInfo();
-    saveView();
     draw(e);
   }
 
   function pointerdown(e) {
-    if (!e.isPrimary || e.button !== 0 || drawingPointer !== undefined) return;
+    if (!e.isPrimary || e.button !== 0 || activePointer !== undefined) return;
     // 寸法の確定に続く同じ操作の click でも盤面を変更しない。
     skipBoardClick = mode !== Mode.manual && changeSize(e);
-    if (skipBoardClick || mode === Mode.size || mode === Mode.inspect) return;
-    const cur = getCurXY(e);
-    if (!canDrawAt(cur)) {
-      draw(e);
-      return;
+    if (skipBoardClick || mode === Mode.size) return;
+    if (mode === Mode.inspect) {
+      if (!e.target.classList.contains('inspect-point')) return;
+    } else {
+      const cur = getCurXY(e);
+      if (!canDrawAt(cur)) {
+        draw(e);
+        return;
+      }
+      const targetState = mode === Mode.normal ? stateA : stateB;
+      drawingState = states[cur.y][cur.x] === targetState ? stateNone : targetState;
     }
 
     e.preventDefault();
-    const targetState = mode === Mode.normal ? stateA : stateB;
-    drawingState = states[cur.y][cur.x] === targetState ? stateNone : targetState;
-    drawingPointer = e.pointerId;
+    activePointer = e.pointerId;
     elemSvg.setPointerCapture(e.pointerId);
     prev = undefined;
     pointermove(e);
@@ -771,12 +788,16 @@
   }
 
   function pointermove(e) {
-    if (!e.isPrimary || mode === Mode.size || mode === Mode.inspect) return;
-    if (drawingPointer === undefined) {
+    if (!e.isPrimary || mode === Mode.size) return;
+    if (activePointer === undefined) {
       if (mode === Mode.normal) draw(e);
       return;
     }
-    if (e.pointerId !== drawingPointer) return;
+    if (e.pointerId !== activePointer) return;
+    if (mode === Mode.inspect) {
+      inspectPoint(e);
+      return;
+    }
     const cur = getCurXY(e);
     const from = prev || cur;
     const steps = Math.max(Math.abs(cur.x - from.x), Math.abs(cur.y - from.y), 1);
