@@ -380,6 +380,13 @@ a {
   object-fit: contain;
 }
 
+@media (forced-colors: active) {
+  .profile-links img {
+    forced-color-adjust: none;
+    background-color: #ffffff;
+  }
+}
+
 .profile-links a {
   max-width: 100%;
   overflow-wrap: anywhere;
