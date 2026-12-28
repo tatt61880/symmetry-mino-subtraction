@@ -408,6 +408,11 @@ a {
     justify-self: end;
   }
 
+  .profile-icon img {
+    width: 56px;
+    height: auto;
+  }
+
   .profile-links {
     grid-column: 1 / -1;
   }
