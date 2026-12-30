@@ -34,8 +34,8 @@ jobs:
       - name: Run linters
         run: npm run lint:check
 
-      - name: Test deployment date
-        run: node --test test/set-deploy-date.test.cjs
+      - name: Run tests
+        run: node --test
 
       # 配信用に dist を作る（ソースはそのまま）
       - name: Prepare dist
