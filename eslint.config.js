@@ -5,6 +5,14 @@ const eslintConfigPrettier = require('eslint-config-prettier/flat');
 module.exports = [
   js.configs.recommended,
   {
+    files: ['eslint.config.js', 'test/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: globals.node,
+    },
+  },
+  {
     files: ['.github/scripts/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,

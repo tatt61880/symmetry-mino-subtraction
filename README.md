@@ -40,7 +40,7 @@ URLの `w` と `h` は描画枠の横と縦のマス数で、積は1,024まで�
 画面の構成は [index.html](index.html)、配色やレイアウトは [css/main.css](css/main.css) で設定します。盤面の操作・描画と解の探索は [src/main.js](src/main.js) にまとまっています。`searchSolution` が全体の中心ごとに解を探し、`findCenteredAddition` が点対称でも分断されている図形を扱います。
 
 リポジトリ直下で `python -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで [L字形の例](http://127.0.0.1:8000/?w=3&h=3&s=11-1) を開くと動作を確認できます。
-枠外の探索は HTTP 経由でページを開くと Web Worker で実行できます。`node --test` で探索結果を確認できます。
+枠外の探索は HTTP 経由でページを開くと Web Worker で実行できます。`npm test` で探索結果と、公開時の日付やファイル名の書き換えを確認できます。
 
 `npm ci` の後に `npm run lint` を実行すると、コードの検査と自動修正・整形が行われます。
 `npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックを含む検査に合格したコミットだけを公開します。

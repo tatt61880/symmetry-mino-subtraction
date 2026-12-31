@@ -35,7 +35,7 @@ jobs:
         run: npm run lint:check
 
       - name: Run tests
-        run: node --test
+        run: npm test
 
       # 配信用に dist を作る（ソースはそのまま）
       - name: Prepare dist

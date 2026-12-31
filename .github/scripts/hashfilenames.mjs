@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const distDir = path.resolve(process.argv[2] || 'dist');
+const distDir = process.argv[2] || 'dist';
 const extsToHash = new Set(['.js', '.mjs', '.css']); // 必要なら増やす
 
 function walk(dir, out = []) {
@@ -24,56 +24,22 @@ function alreadyHasHash(fileBase, ext) {
   return re.test(fileBase + ext);
 }
 
-// dist配下の絶対パス -> distルート基準のWebパス（/ を使う）へ
-function toWebPath(absPath) {
-  const rel = path.relative(distDir, absPath);
-  return rel.split(path.sep).join('/');
-}
-
-function splitUrl(url) {
-  const match = url.match(/^([^?#]*)([?#].*)?$/);
-  return {
-    base: match?.[1] ?? url,
-    tail: match?.[2] ?? '',
-  };
-}
-
-function isSkippableUrl(base) {
-  return base === '' || base.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(base);
-}
-
-function resolveAssetPath(htmlFilePath, base) {
-  if (base.startsWith('/')) {
-    return path.resolve(distDir, '.' + base);
-  }
-
-  return path.resolve(path.dirname(htmlFilePath), base);
-}
-
-function toRelativeWebPath(fromDir, toAbs, keepDotSlash) {
-  let rel = path.relative(fromDir, toAbs).split(path.sep).join('/');
-
-  if (!rel.startsWith('.') && keepDotSlash) rel = './' + rel;
-
-  return rel;
-}
-
 function processHtml(filePath, mapping) {
   let html = fs.readFileSync(filePath, 'utf8');
-  const htmlDir = path.dirname(filePath);
 
-  // src/href の値だけを置換対象にする（雑に全文置換しない）
-  html = html.replace(/\b(src|href)\s*=\s*(["'])([^"']+)\2/gi, (m, attr, quote, url) => {
-    const { base, tail } = splitUrl(url); // ? や # 以降を残す
-    if (isSkippableUrl(base)) return m;
+  // src と href に加え、Worker の読み込み先に使う data-src も更新する。
+  html = html.replace(/(\s)((?:data-)?src|href)\s*=\s*(["'])([^"']+)\3/gi, (match, space, attr, quote, url) => {
+    // 外部URL、データURL、ページ内リンクなどは書き換えない。
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/|[?#])/i.test(url)) return match;
 
-    const abs = resolveAssetPath(filePath, base);
-    const newAbs = mapping.get(toWebPath(abs));
-    if (!newAbs) return m;
+    // クエリとフラグメントは、両方あっても末尾まで保持する。
+    const [, base, tail] = url.match(/^([^?#]*)(.*)$/);
+    const targetPath = base.startsWith('/') ? path.resolve(distDir, '.' + base) : path.resolve(path.dirname(filePath), base);
+    const newName = mapping.get(targetPath);
+    if (!newName) return match;
 
-    const replaced = base.startsWith('/') ? '/' + toWebPath(newAbs) : toRelativeWebPath(htmlDir, newAbs, base.startsWith('./'));
-
-    return `${attr}=${quote}${replaced}${tail}${quote}`;
+    const replaced = base.slice(0, base.lastIndexOf('/') + 1) + newName;
+    return `${space}${attr}=${quote}${replaced}${tail}${quote}`;
   });
 
   fs.writeFileSync(filePath, html, 'utf8');
@@ -83,7 +49,7 @@ function main() {
   const files = walk(distDir);
 
   // 1) 対象アセットをハッシュ名にリネームし、旧->新の対応表を作る
-  // mapping: distルート基準の旧パス -> ハッシュ化後の絶対パス
+  // HTMLの所在に応じて解決できるよう、元ファイルの絶対パスをキーにする。
   const mapping = new Map();
 
   for (const abs of files) {
@@ -92,15 +58,18 @@ function main() {
 
     const dir = path.dirname(abs);
     const base = path.basename(abs, ext);
+
     if (alreadyHasHash(base, ext)) continue;
 
     const buf = fs.readFileSync(abs);
     const h = sha16(buf);
+
     const newName = `${base}.${h}${ext}`;
     const newAbs = path.join(dir, newName);
 
     fs.renameSync(abs, newAbs);
-    mapping.set(toWebPath(abs), newAbs);
+
+    mapping.set(path.resolve(abs), newName);
   }
 
   // 2) dist内の全HTMLの参照を書き換える
