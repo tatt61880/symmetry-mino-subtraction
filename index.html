@@ -37,37 +37,39 @@
         <li><span aria-current="page">点対称ポリオミノの引き算</span></li>
       </ol>
     </nav>
-    <div id="size-info">
-      <div>
-        <label>横 <input type="number" id="width-val" min="1"></label>
-        <label>縦 <input type="number" id="height-val" min="1"></label>
+    <div class="workspace">
+      <div id="size-info">
+        <div>
+          <label>横 <input type="number" id="width-val" min="1"></label>
+          <label>縦 <input type="number" id="height-val" min="1"></label>
+        </div>
+        <fieldset id="mode-picker" aria-label="操作モード">
+          <label><input type="radio" name="mode" value="size"><span>サイズ変更<wbr>モード</span></label>
+          <label><input type="radio" name="mode" value="normal" checked><span>描画<wbr>モード</span></label>
+          <label><input type="radio" name="mode" value="inspect" id="inspect-mode"><span>解の確認<wbr>モード</span></label>
+        </fieldset>
       </div>
-      <fieldset id="mode-picker" aria-label="操作モード">
-        <label><input type="radio" name="mode" value="size"><span>サイズ変更<wbr>モード</span></label>
-        <label><input type="radio" name="mode" value="normal" checked><span>描画<wbr>モード</span></label>
-        <label><input type="radio" name="mode" value="inspect" id="inspect-mode"><span>解の確認<wbr>モード</span></label>
-      </fieldset>
+      <p id="size-warning" role="status"></p>
+      <p id="process-time-info"></p>
+      <div id="board">
+        <svg id="svg-board" aria-label="ポリオミノの盤面"></svg>
+        <div id="drawing-area"></div>
+      </div>
+      <div id="expand" hidden>
+        <button type="button" data-side="left">左に1列</button>
+        <button type="button" data-side="right">右に1列</button>
+        <button type="button" data-side="top">上に1行</button>
+        <button type="button" data-side="bottom">下に1行</button>
+      </div>
+      <div id="outside" hidden>
+        <button type="button" id="count-centers" data-src="./src/centers.js">枠外も調べる</button>
+        <span id="center-count" role="status"></span>
+      </div>
+      <p id="links">
+        <a id="url-info">図形AのURL</a>
+        <a id="solution-url" hidden>水色を含むURL</a>
+      </p>
     </div>
-    <p id="size-warning" role="status"></p>
-    <p id="process-time-info"></p>
-    <div id="board">
-      <svg id="svg-board" aria-label="ポリオミノの盤面"></svg>
-      <div id="drawing-area"></div>
-    </div>
-    <div id="expand" hidden>
-      <button type="button" data-side="left">左に1列</button>
-      <button type="button" data-side="right">右に1列</button>
-      <button type="button" data-side="top">上に1行</button>
-      <button type="button" data-side="bottom">下に1行</button>
-    </div>
-    <div id="outside" hidden>
-      <button type="button" id="count-centers" data-src="./src/centers.js">枠外も調べる</button>
-      <span id="center-count" role="status"></span>
-    </div>
-    <p id="links">
-      <a id="url-info">図形AのURL</a>
-      <a id="solution-url" hidden>水色を含むURL</a>
-    </p>
     <section>
       <h2 id="mode-name-info">モード</h2>
       <p id="mode-info"></p>

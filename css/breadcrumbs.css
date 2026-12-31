@@ -6,10 +6,10 @@ nav.breadcrumbs * {
 nav.breadcrumbs {
   inline-size: fit-content;
   min-inline-size: 0;
-  max-inline-size: 100%;
+  max-inline-size: calc(100% - 20px);
   min-block-size: 28px;
   padding: 0;
-  margin: 0;
+  margin: 0 10px;
   font:
     400 14px/1.4 system-ui,
     'Noto Sans JP',

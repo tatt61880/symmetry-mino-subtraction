@@ -17,7 +17,6 @@ body {
   width: fit-content;
   min-width: min(100%, 534px);
   max-width: 100%;
-  padding: 0 12px;
   margin: 0 auto;
   text-align: center;
   background-color: white;
@@ -32,7 +31,6 @@ header {
   gap: 0 6px;
   align-items: center;
   padding: 1px 6px 1px 1px;
-  margin: 0 -12px;
   text-align: left;
   background-color: #c0cbff;
 }
@@ -81,7 +79,7 @@ h1 {
 
 h2 {
   padding: 8px;
-  margin: 0 -12px;
+  margin: 0;
   font-size: 1.15rem;
   color: #000055;
   background-color: #e8edff;
@@ -130,6 +128,12 @@ h2 {
   border-top: 0;
   border-bottom-color: #333366;
   transform: translateX(-50%);
+}
+
+.workspace,
+#mode-info,
+.profile {
+  margin-inline: 12px;
 }
 
 #size-warning:empty {
