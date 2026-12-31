@@ -12,7 +12,7 @@
   "bugs": {
     "url": "https://github.com/tatt61880/symmetry-mino-subtraction/issues"
   },
-  "homepage": "https://github.com/tatt61880/symmetry-mino-subtraction#readme",
+  "homepage": "https://tatt61880.github.io/symmetry-mino-subtraction/",
   "scripts": {
     "lint": "npm run eslint && npm run html-validate && npm run stylelint && npm run prettier",
     "lint:check": "npm run eslint:files && npm run html-validate && npm run stylelint:files && npm run format:check",
