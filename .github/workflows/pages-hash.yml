@@ -42,12 +42,8 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist
-          rsync -a --delete \
-            --exclude ".git" \
-            --exclude ".github" \
-            --exclude "/node_modules/" \
-            --exclude "dist" \
-            ./ dist/
+          cp index.html LICENSE dist/
+          cp -R css images src dist/
 
       # dist内の .js/.css を name.<hash>.ext にリネームし、HTML参照を更新
       - name: Hash filenames and rewrite HTML
