@@ -78,11 +78,19 @@ h1 {
 }
 
 h2 {
-  padding: 8px;
+  display: grid;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
   color: #000055;
   background-color: #e8edff;
+}
+
+#author-heading {
+  text-align: left;
 }
 
 #version-info {
@@ -334,16 +342,6 @@ a {
   align-items: center;
   justify-content: center;
   margin-top: 10px;
-}
-
-#author-heading {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 10px;
-  font-size: 1.125rem;
-  line-height: 1.5;
-  text-align: left;
 }
 
 .profile {
