@@ -26,9 +26,8 @@ header {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0 6px;
+  display: flex;
+  gap: 6px;
   align-items: center;
   padding: 1px 6px 1px 1px;
   text-align: left;
@@ -50,27 +49,30 @@ header img {
 }
 
 h1 {
+  /* アイコンとバージョンの間に全角14文字を収め、狭いときは字間を少し詰めてから折り返す。 */
+  --char-width: calc((100vw - 146px) / 14);
+
+  min-width: 0;
   margin: 0;
-  container-type: inline-size;
-  font-size: 1.4rem;
+  font-size: clamp(0.9375rem, var(--char-width), 1.4rem);
   line-height: 1.3;
   color: #000055;
+  letter-spacing: clamp(-0.03em, var(--char-width) - 1em, 0px);
   overflow-wrap: anywhere;
 }
 
 #page-title {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   align-content: center;
-  align-items: center;
-  width: fit-content;
   min-height: 40px;
-
-  /* アイコンと日付の間に全角14文字を収め、狭いときは字間を少し詰めてから折り返す。 */
-  font-size: clamp(0.9375rem, 6.9cqi, 1em);
   color: inherit;
-  letter-spacing: clamp(-0.03em, 7cqi - 1em, 0px);
   text-decoration: none;
+}
+
+#page-title span {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
 }
 
 #page-title:focus-visible {
